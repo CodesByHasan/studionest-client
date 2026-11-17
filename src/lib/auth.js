@@ -8,6 +8,9 @@ const client = new MongoClient(process.env.MONGODB_URI);
 const db = client.db("studionest");
 
 export const auth = betterAuth({
+  secret: process.env.BETTER_AUTH_SECRET,
+  baseURL: process.env.BETTER_AUTH_URL,
+
   database: mongodbAdapter(db, {
     client,
   }),
@@ -23,13 +26,13 @@ export const auth = betterAuth({
     },
   },
 
-  plugins: [jwt()],
-
-  session: {
-    cookieCache: {
-      enabled: true,
-      strategy: "jwt",
-      maxAge: 7 * 24 * 60 * 60,
+  account: {
+    accountLinking: {
+      trustedProviders: ["google"],
     },
   },
+
+  plugins: [jwt()],
 });
+
+

@@ -9,8 +9,8 @@ export async function apiRequest(endpoint, options = {}) {
     ...options,
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
       ...options.headers,
+      Authorization: `Bearer ${token}`,
     },
   });
 

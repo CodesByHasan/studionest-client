@@ -161,24 +161,6 @@ export default function HeroSlider() {
         SCROLL TO EXPLORE
         <ArrowDown className="size-3" />
       </div>
-
-      <style jsx global>{`
-        .hero-pagination .swiper-pagination-bullet {
-          width: 8px;
-          height: 8px;
-          margin: 0 !important;
-          border-radius: 20px;
-          background: white;
-          opacity: 0.45;
-          transition: all 0.3s ease;
-        }
-
-        .hero-pagination .swiper-pagination-bullet-active {
-          width: 28px;
-          opacity: 1;
-          background: #38bdf8;
-        }
-      `}</style>
     </section>
   );
 }

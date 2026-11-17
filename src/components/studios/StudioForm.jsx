@@ -3,7 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+
 import { apiRequest } from "@/lib/api";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -33,6 +35,7 @@ export default function StudioForm({ user, studio }) {
   const [loading, setLoading] = useState(false);
   const [amenities, setAmenities] = useState(studio?.amenities || []);
 
+  // Select or unselect amenities
   const handleAmenity = (amenity) => {
     setAmenities((previous) =>
       previous.includes(amenity)
@@ -41,25 +44,81 @@ export default function StudioForm({ user, studio }) {
     );
   };
 
+  // Submit studio form
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true);
+
+    if (loading) return;
 
     const formData = new FormData(e.currentTarget);
 
+    const title = formData.get("title").trim();
+    const category = formData.get("category");
+    const hourlyRate = Number(formData.get("hourlyRate"));
+    const securityDeposit = Number(formData.get("securityDeposit"));
+    const capacity = Number(formData.get("capacity"));
+    const location = formData.get("location").trim();
+    const image = formData.get("image").trim();
+    const overview = formData.get("overview").trim();
+
+    // Basic validation
+    if (!title || !category || !location || !overview || !image) {
+      toast.error("Please fill in all required fields.");
+      return;
+    }
+
+    if (!categories.includes(category)) {
+      toast.error("Please select a valid category.");
+      return;
+    }
+
+    if (!Number.isFinite(hourlyRate) || hourlyRate <= 0) {
+      toast.error("Please enter a valid hourly rate.");
+      return;
+    }
+
+    if (!Number.isFinite(securityDeposit) || securityDeposit < 0) {
+      toast.error("Please enter a valid security deposit.");
+      return;
+    }
+
+    if (!Number.isInteger(capacity) || capacity < 1) {
+      toast.error("Capacity must be at least 1.");
+      return;
+    }
+
+    // Validate image URL
+    try {
+      const imageUrl = new URL(image);
+
+      if (!["http:", "https:"].includes(imageUrl.protocol)) {
+        throw new Error("Invalid image URL");
+      }
+    } catch {
+      toast.error("Please enter a valid image URL.");
+      return;
+    }
+
+    if (!user?.name || !user?.email) {
+      toast.error("User information is missing. Please log in again.");
+      return;
+    }
+
     const data = {
-      title: formData.get("title"),
-      category: formData.get("category"),
-      hourlyRate: Number(formData.get("hourlyRate")),
-      securityDeposit: Number(formData.get("securityDeposit")),
-      capacity: Number(formData.get("capacity")),
-      location: formData.get("location"),
-      image: formData.get("image"),
-      overview: formData.get("overview"),
+      title,
+      category,
+      hourlyRate,
+      securityDeposit,
+      capacity,
+      location,
+      image,
+      overview,
       amenities,
       hostName: user.name,
       hostEmail: user.email,
     };
+
+    setLoading(true);
 
     try {
       if (studio) {
@@ -75,13 +134,17 @@ export default function StudioForm({ user, studio }) {
           body: JSON.stringify(data),
         });
 
-        toast.success("Studio added successfully!");
+        toast.success("Studio published successfully!");
       }
 
       router.push("/my-listings");
       router.refresh();
     } catch (error) {
-      toast.error(error.message);
+      console.error("Studio form error:", error);
+
+      toast.error(
+        error.message || "Something went wrong. Please try again."
+      );
     } finally {
       setLoading(false);
     }
@@ -89,129 +152,196 @@ export default function StudioForm({ user, studio }) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
+      {/* Basic Studio Information */}
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
-          <label className="mb-2 block text-sm font-medium">Studio Title</label>
+          <label className="mb-2 block text-sm font-medium">
+            Studio Title
+          </label>
+
           <Input
             name="title"
             defaultValue={studio?.title || ""}
             placeholder="Professional photography studio"
             required
+            disabled={loading}
           />
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-medium">Category</label>
+          <label className="mb-2 block text-sm font-medium">
+            Category
+          </label>
+
           <select
             name="category"
             defaultValue={studio?.category || ""}
             required
-            className="h-10 w-full rounded-lg border bg-white px-3 text-sm"
+            disabled={loading}
+            className="h-10 w-full rounded-lg border bg-white px-3 text-sm disabled:cursor-not-allowed disabled:opacity-50"
           >
             <option value="">Select Category</option>
+
             {categories.map((category) => (
-              <option key={category}>{category}</option>
+              <option key={category} value={category}>
+                {category}
+              </option>
             ))}
           </select>
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-medium">Hourly Rate ($)</label>
+          <label className="mb-2 block text-sm font-medium">
+            Hourly Rate ($)
+          </label>
+
           <Input
             name="hourlyRate"
             type="number"
             min="1"
-            defaultValue={studio?.hourlyRate || ""}
+            step="0.01"
+            defaultValue={studio?.hourlyRate ?? ""}
+            placeholder="50"
             required
+            disabled={loading}
           />
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-medium">Security Deposit ($)</label>
+          <label className="mb-2 block text-sm font-medium">
+            Security Deposit ($)
+          </label>
+
           <Input
             name="securityDeposit"
             type="number"
             min="0"
-            defaultValue={studio?.securityDeposit || ""}
+            step="0.01"
+            defaultValue={studio?.securityDeposit ?? ""}
+            placeholder="100"
             required
+            disabled={loading}
           />
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-medium">Maximum Capacity</label>
+          <label className="mb-2 block text-sm font-medium">
+            Maximum Capacity
+          </label>
+
           <Input
             name="capacity"
             type="number"
             min="1"
-            defaultValue={studio?.capacity || ""}
+            step="1"
+            defaultValue={studio?.capacity ?? ""}
+            placeholder="10"
             required
+            disabled={loading}
           />
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-medium">Location / Address</label>
+          <label className="mb-2 block text-sm font-medium">
+            Location / Address
+          </label>
+
           <Input
             name="location"
             defaultValue={studio?.location || ""}
             placeholder="Dhaka, Bangladesh"
             required
+            disabled={loading}
           />
         </div>
       </div>
 
+      {/* Studio Image */}
       <div>
-        <label className="mb-2 block text-sm font-medium">Studio Image URL</label>
+        <label className="mb-2 block text-sm font-medium">
+          Studio Image URL
+        </label>
+
         <Input
           name="image"
           type="url"
           defaultValue={studio?.image || ""}
-          placeholder="https://..."
+          placeholder="https://example.com/studio.jpg"
           required
+          disabled={loading}
         />
       </div>
 
+      {/* Amenities */}
       <div>
-        <p className="mb-3 text-sm font-medium">Amenities</p>
+        <p className="mb-3 text-sm font-medium">
+          Amenities
+        </p>
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {amenitiesList.map((amenity) => (
-            <label key={amenity} className="flex items-center gap-2 text-sm">
+            <label
+              key={amenity}
+              className="flex cursor-pointer items-center gap-2 text-sm"
+            >
               <input
                 type="checkbox"
                 checked={amenities.includes(amenity)}
                 onChange={() => handleAmenity(amenity)}
-                className="accent-[#a65a3c]"
+                disabled={loading}
+                className="size-4 accent-[#a65a3c]"
               />
+
               {amenity}
             </label>
           ))}
         </div>
       </div>
 
+      {/* Studio Overview */}
       <div>
-        <label className="mb-2 block text-sm font-medium">Detailed Overview</label>
+        <label className="mb-2 block text-sm font-medium">
+          Detailed Overview
+        </label>
+
         <Textarea
           name="overview"
           defaultValue={studio?.overview || ""}
           placeholder="Describe your studio, equipment and facilities..."
           rows={6}
           required
+          disabled={loading}
         />
       </div>
 
+      {/* Host Information */}
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
-          <label className="mb-2 block text-sm font-medium">Host Name</label>
-          <Input value={user.name || ""} readOnly />
+          <label className="mb-2 block text-sm font-medium">
+            Host Name
+          </label>
+
+          <Input
+            value={user?.name || ""}
+            readOnly
+          />
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-medium">Host Email</label>
-          <Input value={user.email || ""} readOnly />
+          <label className="mb-2 block text-sm font-medium">
+            Host Email
+          </label>
+
+          <Input
+            value={user?.email || ""}
+            readOnly
+          />
         </div>
       </div>
 
+      {/* Submit Button */}
       <Button
+        type="submit"
         disabled={loading}
         className="h-11 w-full bg-[#a65a3c] hover:bg-[#87472f]"
       >

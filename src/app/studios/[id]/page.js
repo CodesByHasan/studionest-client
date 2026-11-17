@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MapPin, Users, ShieldCheck, ArrowLeft, Star } from "lucide-react";
+
 import BookingModal from "@/components/studios/BookingModal";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
@@ -28,6 +29,7 @@ export default async function StudioDetailsPage({ params }) {
 
   if (!studio) notFound();
 
+  // Get session without redirecting logged-out visitors
   const session = await auth.api.getSession({
     headers: await headers(),
   });
@@ -90,6 +92,7 @@ export default async function StudioDetailsPage({ params }) {
               <h2 className="text-xl font-semibold text-[#252d42]">
                 About This Studio
               </h2>
+
               <p className="mt-4 whitespace-pre-line leading-8 text-muted-foreground">
                 {studio.overview}
               </p>
@@ -102,7 +105,10 @@ export default async function StudioDetailsPage({ params }) {
 
               <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
                 {studio.amenities?.map((amenity) => (
-                  <div key={amenity} className="rounded-lg border bg-white p-3 text-sm">
+                  <div
+                    key={amenity}
+                    className="rounded-lg border bg-white p-3 text-sm"
+                  >
                     ✓ {amenity}
                   </div>
                 ))}
@@ -110,7 +116,10 @@ export default async function StudioDetailsPage({ params }) {
             </div>
 
             <div className="mt-8 rounded-xl border bg-white p-5">
-              <h2 className="font-semibold">Hosted by {studio.hostName}</h2>
+              <h2 className="font-semibold">
+                Hosted by {studio.hostName}
+              </h2>
+
               <p className="mt-1 text-sm text-muted-foreground">
                 {studio.hostEmail}
               </p>
@@ -118,11 +127,15 @@ export default async function StudioDetailsPage({ params }) {
           </div>
 
           <aside className="h-fit rounded-xl border bg-white p-6 shadow-sm">
-            <p className="text-sm text-muted-foreground">Studio rental</p>
+            <p className="text-sm text-muted-foreground">
+              Studio rental
+            </p>
 
             <p className="mt-2 text-3xl font-semibold text-[#a65a3c]">
               ${studio.hourlyRate}
-              <span className="text-sm font-normal text-muted-foreground"> / hour</span>
+              <span className="text-sm font-normal text-muted-foreground">
+                {" "}/ hour
+              </span>
             </p>
 
             <p className="mt-3 text-sm text-muted-foreground">
@@ -130,24 +143,15 @@ export default async function StudioDetailsPage({ params }) {
             </p>
 
             <div className="mt-6">
-              {session?.user ? (
-                studio.hostId === session.user.id ? (
-                  <Link
-                    href={`/studios/edit/${studio._id}`}
-                    className="block rounded-lg bg-[#a65a3c] py-3 text-center text-sm font-semibold text-white"
-                  >
-                    Edit Your Studio
-                  </Link>
-                ) : (
-                  <BookingModal studio={studio} />
-                )
-              ) : (
+              {studio.hostId === session?.user?.id ? (
                 <Link
-                  href="/login"
+                  href={`/studios/edit/${studio._id}`}
                   className="block rounded-lg bg-[#a65a3c] py-3 text-center text-sm font-semibold text-white"
                 >
-                  Login to Book
+                  Edit Your Studio
                 </Link>
+              ) : (
+                <BookingModal studio={studio} />
               )}
             </div>
           </aside>
@@ -156,3 +160,4 @@ export default async function StudioDetailsPage({ params }) {
     </section>
   );
 }
+

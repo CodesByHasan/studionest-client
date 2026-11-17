@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -26,8 +27,10 @@ export default function Navbar() {
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [imageError, setImageError] = useState(false);
 
   const user = session?.user;
+  const showProfileImage = user?.image && !imageError;
 
   const links = [
     { href: "/", label: "Home" },
@@ -84,10 +87,11 @@ export default function Navbar() {
                 onClick={() => setProfileOpen(!profileOpen)}
                 className="flex items-center gap-2 rounded-full border p-1.5 pr-3 transition hover:bg-[#fbfaf7]"
               >
-                {user.image ? (
+                {showProfileImage ? (
                   <img
                     src={user.image}
-                    alt={user.name}
+                    alt={user.name || "Profile"}
+                    onError={() => setImageError(true)}
                     className="size-9 rounded-full object-cover"
                   />
                 ) : (
@@ -106,7 +110,9 @@ export default function Navbar() {
               {profileOpen && (
                 <div className="absolute right-0 top-14 w-60 rounded-xl border bg-white p-2 shadow-xl">
                   <div className="border-b px-3 py-3">
-                    <p className="truncate text-sm font-semibold">{user.name}</p>
+                    <p className="truncate text-sm font-semibold">
+                      {user.name}
+                    </p>
                     <p className="truncate text-xs text-muted-foreground">
                       {user.email}
                     </p>
@@ -184,7 +190,11 @@ export default function Navbar() {
           className="rounded-lg border p-2 lg:hidden"
           aria-label="Toggle navigation"
         >
-          {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+          {mobileOpen ? (
+            <X className="size-5" />
+          ) : (
+            <Menu className="size-5" />
+          )}
         </button>
       </nav>
 
@@ -205,7 +215,29 @@ export default function Navbar() {
             <div className="border-t pt-4">
               {user ? (
                 <>
-                  <p className="mb-3 text-sm font-semibold">{user.name}</p>
+                  <div className="mb-3 flex items-center gap-3">
+                    {showProfileImage ? (
+                      <img
+                        src={user.image}
+                        alt={user.name || "Profile"}
+                        onError={() => setImageError(true)}
+                        className="size-10 rounded-full object-cover"
+                      />
+                    ) : (
+                      <span className="flex size-10 items-center justify-center rounded-full bg-[#a65a3c]/10 text-[#a65a3c]">
+                        <User className="size-5" />
+                      </span>
+                    )}
+
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold">
+                        {user.name}
+                      </p>
+                      <p className="truncate text-xs text-muted-foreground">
+                        {user.email}
+                      </p>
+                    </div>
+                  </div>
 
                   <Link
                     href="/add-studio"
@@ -259,6 +291,7 @@ export default function Navbar() {
     </header>
   );
 }
+
 
 
 
