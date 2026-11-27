@@ -2,9 +2,14 @@ import { headers } from "next/headers";
 import { auth } from "./auth";
 
 export const getTokenFromServer = async () => {
-  const result = await auth.api.getToken({
-    headers: await headers(),
-  });
+  try {
+    const result = await auth.api.getToken({
+      headers: await headers(),
+    });
 
-  return result?.token;
+    return result?.token;
+  } catch {
+    // No valid Better Auth session cookie
+    return null;
+  }
 };

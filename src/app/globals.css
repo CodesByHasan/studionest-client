@@ -147,3 +147,46 @@
   opacity: 1;
   background: #38bdf8;
 }
+
+/* Dark theme overrides for the StudioNest palette */
+
+.dark .bg-white,
+.dark .bg-white\/95 {
+  background-color: var(--card);
+}
+
+.dark .bg-\[\#fbfaf7\],
+.dark .hover\:bg-\[\#fbfaf7\]:hover {
+  background-color: var(--background);
+}
+
+.dark .bg-\[\#f5f3ed\],
+.dark .bg-\[\#f0eee7\],
+.dark .bg-\[\#f3f0eb\],
+.dark .bg-\[\#e9e5da\] {
+  background-color: var(--muted);
+}
+
+.dark .text-\[\#252d42\],
+.dark .text-\[\#20251f\],
+.dark .text-\[\#30352d\],
+.dark .text-\[\#454a41\] {
+  color: var(--foreground);
+}
+
+.dark .text-\[\#686b62\],
+.dark .text-\[\#77796f\],
+.dark .text-\[\#898b80\] {
+  color: var(--muted-foreground);
+}
+
+.dark .border-\[\#e8e3dc\],
+.dark .border-\[\#e5e2d9\],
+.dark .border-\[\#e7e4dc\],
+.dark .border-\[\#dedbd2\] {
+  border-color: var(--border);
+}
+
+.dark .border {
+  border-color: var(--border);
+}

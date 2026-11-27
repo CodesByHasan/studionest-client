@@ -116,7 +116,17 @@ function LoginForm() {
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-medium">Password</label>
+              <div className="mb-2 flex items-center justify-between">
+                <label className="text-sm font-medium">Password</label>
+
+                <button
+                  type="button"
+                  onClick={() => toast.info("Password reset is not available yet.")}
+                  className="text-xs font-medium text-[#a65a3c] hover:underline"
+                >
+                  Forgot Password?
+                </button>
+              </div>
 
               <Input
                 name="password"
@@ -179,7 +189,7 @@ function LoginForm() {
 
           {/* Register Link */}
           <p className="mt-6 text-center text-sm text-muted-foreground">
-            Don't have an account?{" "}
+            Don&apos;t have an account?{" "}
             <Link href="/register" className="font-semibold text-[#a65a3c]">
               Register
             </Link>

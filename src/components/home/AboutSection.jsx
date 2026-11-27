@@ -188,7 +188,7 @@ export default function AboutSection() {
                 environment.
               </p>
               <Link
-                href="/signup"
+                href="/register"
                 className="group mt-7 inline-flex items-center gap-2 text-sm font-semibold text-[#e8b69c]"
               >
                 Share your space

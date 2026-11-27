@@ -20,9 +20,20 @@ export const metadata = {
     "Discover and book inspiring creative studios for photography, filmmaking, podcasting and music.",
 };
 
+// Applies the saved theme before the first paint to avoid a flash
+const themeScript = `try{if(localStorage.getItem("theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}`;
+
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${inter.variable} ${geistMono.variable} h-full antialiased`}>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${inter.variable} ${geistMono.variable} h-full antialiased`}
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+
       <body className="flex min-h-screen flex-col font-sans">
         <Providers>
           <Navbar />

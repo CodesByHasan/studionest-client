@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link";
@@ -6,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { toast } from "sonner";
+import ThemeToggle from "@/components/ThemeToggle";
 import {
   Aperture,
   Menu,
@@ -40,6 +40,8 @@ export default function Navbar() {
   ];
 
   const handleLogout = async () => {
+    await fetch("/api/jwt", { method: "DELETE" }).catch(() => {});
+
     const { error } = await authClient.signOut();
 
     if (error) {
@@ -69,10 +71,10 @@ export default function Navbar() {
             <Link
               key={link.href}
               href={link.href}
-              className={`text-sm font-medium transition hover:text-[#a65a3c] ${
+              className={`border-b-2 py-1 text-sm font-medium transition hover:text-[#a65a3c] ${
                 pathname === link.href
-                  ? "text-[#a65a3c]"
-                  : "text-[#252d42]"
+                  ? "border-[#a65a3c] text-[#a65a3c]"
+                  : "border-transparent text-[#252d42]"
               }`}
             >
               {link.label}
@@ -81,6 +83,8 @@ export default function Navbar() {
         </div>
 
         <div className="hidden items-center gap-3 lg:flex">
+          <ThemeToggle />
+
           {isPending ? null : user ? (
             <div className="relative">
               <button
@@ -185,17 +189,21 @@ export default function Navbar() {
           )}
         </div>
 
-        <button
-          onClick={() => setMobileOpen(!mobileOpen)}
-          className="rounded-lg border p-2 lg:hidden"
-          aria-label="Toggle navigation"
-        >
-          {mobileOpen ? (
-            <X className="size-5" />
-          ) : (
-            <Menu className="size-5" />
-          )}
-        </button>
+        <div className="flex items-center gap-2 lg:hidden">
+          <ThemeToggle />
+
+          <button
+            onClick={() => setMobileOpen(!mobileOpen)}
+            className="rounded-lg border p-2"
+            aria-label="Toggle navigation"
+          >
+            {mobileOpen ? (
+              <X className="size-5" />
+            ) : (
+              <Menu className="size-5" />
+            )}
+          </button>
+        </div>
       </nav>
 
       {mobileOpen && (
@@ -291,7 +299,3 @@ export default function Navbar() {
     </header>
   );
 }
-
-
-
-

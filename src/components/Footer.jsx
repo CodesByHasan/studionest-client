@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowUpRight, Camera } from "lucide-react";
+import { Camera } from "lucide-react";
+import NewsletterForm from "@/components/NewsletterForm";
 
 const quickLinks = [
   { label: "Home", href: "/" },
@@ -9,10 +10,10 @@ const quickLinks = [
 ];
 
 const categories = [
-  { label: "Photography Studios", href: "/studios?category=photography" },
-  { label: "Film & Video Studios", href: "/studios?category=film-video" },
-  { label: "Podcast Studios", href: "/studios?category=podcast" },
-  { label: "Music Studios", href: "/studios?category=music" },
+  { label: "Photography Studios", name: "Photo Studio" },
+  { label: "Film & Video Studios", name: "Film Stage" },
+  { label: "Podcast Studios", name: "Podcast Lounge" },
+  { label: "Music Studios", name: "Music Suite" },
 ];
 
 const socials = [
@@ -65,7 +66,6 @@ export default function Footer() {
       <div className="relative mx-auto max-w-[1536px]">
         {/* Main Footer */}
         <div className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.25fr_1fr_1.15fr_1.15fr] lg:gap-12 lg:py-[52px]">
-
           {/* Brand */}
           <div>
             <Link
@@ -118,7 +118,7 @@ export default function Footer() {
               {categories.map((category) => (
                 <li key={category.label}>
                   <Link
-                    href={category.href}
+                    href={`/studios?category=${encodeURIComponent(category.name)}`}
                     className="text-[13px] text-slate-300/80 transition-colors hover:text-blue-300"
                   >
                     {category.label}
@@ -138,42 +138,16 @@ export default function Footer() {
               Get creative inspiration, studio updates, and exclusive offers.
             </p>
 
-            <div className="mt-4 flex h-10 w-full max-w-[330px] items-center overflow-hidden rounded-md border border-white/15 bg-white/[0.08] transition-colors focus-within:border-blue-400/70">
-              <input
-                type="email"
-                placeholder="Enter your email"
-                aria-label="Email address"
-                className="h-full min-w-0 flex-1 bg-transparent px-3 text-xs text-white outline-none placeholder:text-slate-400"
-              />
-
-              <button
-                type="button"
-                aria-label="Subscribe"
-                className="flex h-full items-center justify-center bg-blue-400 px-4 text-[#19243a] transition-colors hover:bg-blue-300"
-              >
-                <ArrowUpRight className="size-[18px]" />
-              </button>
-            </div>
+            <NewsletterForm />
           </div>
         </div>
 
         {/* Bottom Bar */}
         <div className="flex flex-col items-center justify-between gap-5 border-t border-white/10 py-6 sm:flex-row">
-          <div className="flex flex-wrap items-center justify-center gap-x-2 text-[11px] text-slate-400 sm:justify-start">
-            <span>© 2026 StudioNest. All rights reserved.</span>
-
-            <span className="text-slate-600">|</span>
-
-            <Link href="/terms" className="transition-colors hover:text-white">
-              Terms
-            </Link>
-
-            <span className="text-slate-600">|</span>
-
-            <Link href="/privacy" className="transition-colors hover:text-white">
-              Privacy
-            </Link>
-          </div>
+          <span className="text-center text-[11px] text-slate-400 sm:text-left">
+            © 2026 StudioNest. All rights reserved. By using this site you agree to
+            our terms of service and privacy policy.
+          </span>
 
           {/* Social Links */}
           <div className="flex items-center gap-5">
@@ -195,4 +169,3 @@ export default function Footer() {
     </footer>
   );
 }
-

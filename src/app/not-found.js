@@ -16,8 +16,8 @@ export default function NotFound() {
         </h1>
 
         <p className="mt-3 text-muted-foreground">
-          This page doesn't exist or may have been moved.
-          Let's get you back to discovering great studios.
+          This page doesn&apos;t exist or may have been moved.
+          Let&apos;s get you back to discovering great studios.
         </p>
 
         <Link

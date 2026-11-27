@@ -27,6 +27,7 @@ import {
 
 const getLocalDateTime = () => {
   const date = new Date();
+  date.setHours(date.getHours() + 1, 0, 0, 0);
   const offset = date.getTimezoneOffset() * 60000;
 
   return new Date(date.getTime() - offset)
@@ -34,7 +35,7 @@ const getLocalDateTime = () => {
     .slice(0, 16);
 };
 
-export default function BookingModal({ studio }) {
+export default function BookingModal({ studio, label = "Book Studio Now" }) {
   const router = useRouter();
 
   const [open, setOpen] = useState(false);
@@ -268,7 +269,7 @@ export default function BookingModal({ studio }) {
           </>
         ) : (
           <>
-            Book Studio Now
+            {label}
             <ArrowRight className="ml-2 size-4" />
           </>
         )}
@@ -367,7 +368,7 @@ export default function BookingModal({ studio }) {
           </Button>
 
           <p className="text-center text-sm text-muted-foreground">
-            Don't have an account?{" "}
+            Don&apos;t have an account?{" "}
             <button
               type="button"
               className="font-semibold text-[#a65a3c] hover:underline"
@@ -412,6 +413,7 @@ export default function BookingModal({ studio }) {
                 value={startAt}
                 onChange={(e) => setStartAt(e.target.value)}
                 min={getLocalDateTime()}
+                step="900"
                 required
                 disabled={loading}
                 className="h-11 w-full rounded-lg border bg-white px-3 text-sm"

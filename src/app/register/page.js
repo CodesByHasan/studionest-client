@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -19,11 +18,30 @@ import {
 
 import { Aperture, Loader2 } from "lucide-react";
 
+const validatePassword = (password) => {
+  if (!/[A-Z]/.test(password)) {
+    return "Password must have an uppercase letter.";
+  }
+
+  if (!/[a-z]/.test(password)) {
+    return "Password must have a lowercase letter.";
+  }
+
+  if (password.length < 6) {
+    return "Password must be at least 6 characters.";
+  }
+
+  return "";
+};
+
 export default function RegisterPage() {
   const router = useRouter();
 
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const [passwordError, setPasswordError] = useState("");
 
+  // Email and password registration
   const handleRegister = async (e) => {
     e.preventDefault();
 
@@ -34,25 +52,19 @@ export default function RegisterPage() {
     const image = formData.get("image").trim();
     const password = formData.get("password");
 
-    // Name validation
     if (!name) {
       toast.error("Please enter your name.");
       return;
     }
 
-    // Password validation
-    if (
-      !/[A-Z]/.test(password) ||
-      !/[a-z]/.test(password) ||
-      password.length < 6
-    ) {
-      toast.error(
-        "Password needs an uppercase letter, lowercase letter and at least 6 characters."
-      );
+    const error = validatePassword(password);
+
+    if (error) {
+      setPasswordError(error);
+      toast.error(error);
       return;
     }
 
-    // Prevent multiple submissions
     setLoading(true);
 
     try {
@@ -80,6 +92,29 @@ export default function RegisterPage() {
     }
   };
 
+  // Google registration
+  const handleGoogleRegister = async () => {
+    setGoogleLoading(true);
+
+    try {
+      const { error } = await authClient.signIn.social({
+        provider: "google",
+        callbackURL: "/",
+      });
+
+      if (error) {
+        toast.error(error.message || "Google sign up failed.");
+        setGoogleLoading(false);
+      }
+    } catch (error) {
+      console.error("Google register error:", error);
+      toast.error("Something went wrong. Please try again.");
+      setGoogleLoading(false);
+    }
+  };
+
+  const isBusy = loading || googleLoading;
+
   return (
     <section className="flex min-h-[75vh] items-center justify-center bg-[#fbfaf7] px-4 py-16">
       <Card className="w-full max-w-md border-[#e8e3dc] bg-white shadow-sm">
@@ -106,21 +141,19 @@ export default function RegisterPage() {
                 name="name"
                 placeholder="Your name"
                 required
-                disabled={loading}
+                disabled={isBusy}
               />
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-medium">
-                Email
-              </label>
+              <label className="mb-2 block text-sm font-medium">Email</label>
 
               <Input
                 name="email"
                 type="email"
                 placeholder="you@example.com"
                 required
-                disabled={loading}
+                disabled={isBusy}
               />
             </div>
 
@@ -133,7 +166,7 @@ export default function RegisterPage() {
                 name="image"
                 type="url"
                 placeholder="https://..."
-                disabled={loading}
+                disabled={isBusy}
               />
             </div>
 
@@ -147,18 +180,27 @@ export default function RegisterPage() {
                 type="password"
                 placeholder="Create a password"
                 required
-                disabled={loading}
+                disabled={isBusy}
+                aria-invalid={Boolean(passwordError)}
+                onChange={() => setPasswordError("")}
               />
 
-              <p className="mt-1 text-xs text-muted-foreground">
-                At least 6 characters, one uppercase and one lowercase letter.
-              </p>
+              {passwordError ? (
+                <p className="mt-1 text-xs font-medium text-red-600">
+                  {passwordError}
+                </p>
+              ) : (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  At least 6 characters, one uppercase and one lowercase
+                  letter.
+                </p>
+              )}
             </div>
 
             <Button
               type="submit"
               className="h-11 w-full bg-[#a65a3c] hover:bg-[#87472f]"
-              disabled={loading}
+              disabled={isBusy}
             >
               {loading ? (
                 <>
@@ -171,12 +213,43 @@ export default function RegisterPage() {
             </Button>
           </form>
 
+          {/* Divider */}
+          <div className="my-5 flex items-center gap-3">
+            <div className="h-px flex-1 bg-border" />
+
+            <span className="text-xs text-muted-foreground">OR</span>
+
+            <div className="h-px flex-1 bg-border" />
+          </div>
+
+          {/* Google Registration */}
+          <Button
+            type="button"
+            variant="outline"
+            className="h-11 w-full"
+            onClick={handleGoogleRegister}
+            disabled={isBusy}
+          >
+            {googleLoading ? (
+              <>
+                <Loader2 className="animate-spin" />
+                Connecting...
+              </>
+            ) : (
+              <>
+                <img
+                  src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
+                  alt="Google"
+                  className="size-5"
+                />
+                Continue with Google
+              </>
+            )}
+          </Button>
+
           <p className="mt-6 text-center text-sm text-muted-foreground">
             Already registered?{" "}
-            <Link
-              href="/login"
-              className="font-semibold text-[#a65a3c]"
-            >
+            <Link href="/login" className="font-semibold text-[#a65a3c]">
               Login
             </Link>
           </p>

@@ -5,10 +5,19 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import { apiRequest } from "@/lib/api";
+import { uploadImage } from "@/lib/uploadImage";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+
+const isValidUrl = (value) => {
+  try {
+    return ["http:", "https:"].includes(new URL(value).protocol);
+  } catch {
+    return false;
+  }
+};
 
 const categories = [
   "Photo Studio",
@@ -58,12 +67,25 @@ export default function StudioForm({ user, studio }) {
     const securityDeposit = Number(formData.get("securityDeposit"));
     const capacity = Number(formData.get("capacity"));
     const location = formData.get("location").trim();
-    const image = formData.get("image").trim();
+    const imageUrl = formData.get("image").trim();
+    const imageFile = formData.get("imageFile");
     const overview = formData.get("overview").trim();
+    const gallery = formData
+      .get("gallery")
+      .split("\n")
+      .map((url) => url.trim())
+      .filter(Boolean);
+
+    const hasFile = imageFile?.size > 0;
 
     // Basic validation
-    if (!title || !category || !location || !overview || !image) {
+    if (!title || !category || !location || !overview) {
       toast.error("Please fill in all required fields.");
+      return;
+    }
+
+    if (!imageUrl && !hasFile) {
+      toast.error("Please upload an image or enter an image URL.");
       return;
     }
 
@@ -87,15 +109,13 @@ export default function StudioForm({ user, studio }) {
       return;
     }
 
-    // Validate image URL
-    try {
-      const imageUrl = new URL(image);
-
-      if (!["http:", "https:"].includes(imageUrl.protocol)) {
-        throw new Error("Invalid image URL");
-      }
-    } catch {
+    if (!hasFile && !isValidUrl(imageUrl)) {
       toast.error("Please enter a valid image URL.");
+      return;
+    }
+
+    if (!gallery.every(isValidUrl)) {
+      toast.error("Every gallery image must be a valid URL.");
       return;
     }
 
@@ -104,23 +124,26 @@ export default function StudioForm({ user, studio }) {
       return;
     }
 
-    const data = {
-      title,
-      category,
-      hourlyRate,
-      securityDeposit,
-      capacity,
-      location,
-      image,
-      overview,
-      amenities,
-      hostName: user.name,
-      hostEmail: user.email,
-    };
-
     setLoading(true);
 
     try {
+      const image = hasFile ? await uploadImage(imageFile) : imageUrl;
+
+      const data = {
+        title,
+        category,
+        hourlyRate,
+        securityDeposit,
+        capacity,
+        location,
+        image,
+        gallery,
+        overview,
+        amenities,
+        hostName: user.name,
+        hostEmail: user.email,
+      };
+
       if (studio) {
         await apiRequest(`/api/studios/${studio._id}`, {
           method: "PATCH",
@@ -257,26 +280,53 @@ export default function StudioForm({ user, studio }) {
       </div>
 
       {/* Studio Image */}
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label className="mb-2 block text-sm font-medium">
+            Upload Studio Image
+          </label>
+
+          <Input
+            name="imageFile"
+            type="file"
+            accept="image/*"
+            disabled={loading}
+          />
+        </div>
+
+        <div>
+          <label className="mb-2 block text-sm font-medium">
+            Or Studio Image URL
+          </label>
+
+          <Input
+            name="image"
+            type="url"
+            defaultValue={studio?.image || ""}
+            placeholder="https://example.com/studio.jpg"
+            disabled={loading}
+          />
+        </div>
+      </div>
+
+      {/* Gallery Images */}
       <div>
         <label className="mb-2 block text-sm font-medium">
-          Studio Image URL
+          Gallery Image URLs (one per line, optional)
         </label>
 
-        <Input
-          name="image"
-          type="url"
-          defaultValue={studio?.image || ""}
-          placeholder="https://example.com/studio.jpg"
-          required
+        <Textarea
+          name="gallery"
+          defaultValue={studio?.gallery?.join("\n") || ""}
+          placeholder={"https://example.com/photo-1.jpg\nhttps://example.com/photo-2.jpg"}
+          rows={3}
           disabled={loading}
         />
       </div>
 
       {/* Amenities */}
       <div>
-        <p className="mb-3 text-sm font-medium">
-          Amenities
-        </p>
+        <p className="mb-3 text-sm font-medium">Amenities</p>
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {amenitiesList.map((amenity) => (
@@ -317,25 +367,15 @@ export default function StudioForm({ user, studio }) {
       {/* Host Information */}
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
-          <label className="mb-2 block text-sm font-medium">
-            Host Name
-          </label>
+          <label className="mb-2 block text-sm font-medium">Host Name</label>
 
-          <Input
-            value={user?.name || ""}
-            readOnly
-          />
+          <Input value={user?.name || ""} readOnly />
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-medium">
-            Host Email
-          </label>
+          <label className="mb-2 block text-sm font-medium">Host Email</label>
 
-          <Input
-            value={user?.email || ""}
-            readOnly
-          />
+          <Input value={user?.email || ""} readOnly />
         </div>
       </div>
 

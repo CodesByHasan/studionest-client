@@ -1,9 +1,10 @@
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MapPin, Users, ShieldCheck, ArrowLeft, Star } from "lucide-react";
 
 import BookingModal from "@/components/studios/BookingModal";
+import StudioGallery from "@/components/studios/StudioGallery";
+import ReviewSection from "@/components/studios/ReviewSection";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 
@@ -22,10 +23,25 @@ async function getStudio(id) {
   }
 }
 
+async function getReviews(id) {
+  try {
+    const response = await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}/api/studios/${id}/reviews`,
+      { cache: "no-store" }
+    );
+
+    if (!response.ok) return [];
+
+    return response.json();
+  } catch {
+    return [];
+  }
+}
+
 export default async function StudioDetailsPage({ params }) {
   const { id } = await params;
 
-  const studio = await getStudio(id);
+  const [studio, reviews] = await Promise.all([getStudio(id), getReviews(id)]);
 
   if (!studio) notFound();
 
@@ -33,6 +49,9 @@ export default async function StudioDetailsPage({ params }) {
   const session = await auth.api.getSession({
     headers: await headers(),
   });
+
+  const isHost = studio.hostId === session?.user?.id;
+  const images = [studio.image, ...(studio.gallery || [])].filter(Boolean);
 
   return (
     <section className="min-h-screen bg-[#fbfaf7] px-5 py-12 sm:px-8">
@@ -45,16 +64,7 @@ export default async function StudioDetailsPage({ params }) {
           Back to Studios
         </Link>
 
-        <div className="relative h-[300px] overflow-hidden rounded-xl sm:h-[450px]">
-          <Image
-            src={studio.image}
-            alt={studio.title}
-            fill
-            priority
-            unoptimized
-            className="object-cover"
-          />
-        </div>
+        <StudioGallery images={images} title={studio.title} />
 
         <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_340px]">
           <div>
@@ -79,7 +89,7 @@ export default async function StudioDetailsPage({ params }) {
 
               <span className="flex items-center gap-2">
                 <Star className="size-4 text-amber-500" />
-                {studio.rating || "New"}
+                {studio.rating || "New"} ({studio.reviewCount || 0} reviews)
               </span>
 
               <span className="flex items-center gap-2">
@@ -116,20 +126,23 @@ export default async function StudioDetailsPage({ params }) {
             </div>
 
             <div className="mt-8 rounded-xl border bg-white p-5">
-              <h2 className="font-semibold">
-                Hosted by {studio.hostName}
-              </h2>
+              <h2 className="font-semibold">Hosted by {studio.hostName}</h2>
 
               <p className="mt-1 text-sm text-muted-foreground">
                 {studio.hostEmail}
               </p>
             </div>
+
+            <ReviewSection
+              studioId={studio._id}
+              reviews={reviews}
+              isLoggedIn={Boolean(session?.user)}
+              isHost={isHost}
+            />
           </div>
 
           <aside className="h-fit rounded-xl border bg-white p-6 shadow-sm">
-            <p className="text-sm text-muted-foreground">
-              Studio rental
-            </p>
+            <p className="text-sm text-muted-foreground">Studio rental</p>
 
             <p className="mt-2 text-3xl font-semibold text-[#a65a3c]">
               ${studio.hourlyRate}
@@ -143,7 +156,7 @@ export default async function StudioDetailsPage({ params }) {
             </p>
 
             <div className="mt-6">
-              {studio.hostId === session?.user?.id ? (
+              {isHost ? (
                 <Link
                   href={`/studios/edit/${studio._id}`}
                   className="block rounded-lg bg-[#a65a3c] py-3 text-center text-sm font-semibold text-white"
@@ -151,7 +164,7 @@ export default async function StudioDetailsPage({ params }) {
                   Edit Your Studio
                 </Link>
               ) : (
-                <BookingModal studio={studio} />
+                <BookingModal studio={studio} label="Book Workspace Now" />
               )}
             </div>
           </aside>
@@ -160,4 +173,3 @@ export default async function StudioDetailsPage({ params }) {
     </section>
   );
 }
-
